@@ -1,5 +1,5 @@
-#include "game.h"
-#include "menu.h"
+#include "game/game.h"
+#include "menu/menu.h"
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
 #include <iostream>

@@ -1,9 +1,9 @@
 #pragma once
 #include <SDL2/SDL.h>
 #include <vector>
-#include "collision.h"
-#include "game.h"
-#include "weapons.h"
+#include "../collision.h"
+#include "../game/game.h"
+#include "../weapons/weapons.h"
 
 class Player {
 public:

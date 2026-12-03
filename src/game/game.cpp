@@ -1,8 +1,7 @@
 #include "game.h"
-#include "player.h"
-#include "weapons.h"
-#include "blob.h"
-#include "weapons.h"
+#include "../player/player.h"
+#include "../blob/blob.h"
+#include "../weapons/weapons.h"
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
 #include <iostream>
