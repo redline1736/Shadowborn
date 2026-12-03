@@ -44,4 +44,4 @@ int main() {
     return 0;
 }
 // 
-// g++ main.cpp game.cpp player.cpp blob.cpp menu.cpp weapons.cpp -o game -lSDL2 -lSDL2_image
+// g++ main.cpp game/game.cpp player/player.cpp blob/blob.cpp menu/menu.cpp weapons/weapons.cpp -o game -lSDL2 -lSDL2_image
