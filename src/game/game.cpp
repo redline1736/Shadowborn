@@ -1,11 +1,12 @@
-#include "game.h"
-#include "../player/player.h"
-#include "../blob/blob.h"
-#include "../weapons/weapons.h"
+
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_image.h>
 #include <iostream>
 #include <vector>
+#include "game.h"
+#include "../player/player.h"
+#include "../blob/blob.h"
+#include "../weapons/weapons.h"
 
 std::string Game::scene1(SDL_Renderer* renderer) {
 

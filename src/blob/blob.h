@@ -1,8 +1,8 @@
 #pragma once
 #include <SDL2/SDL.h>
 #include <vector>
-#include "game.h"
-#include "collision.h"
+#include "../game/game.h"
+#include "../collision.h"
 
 class BlobEnemy {
 public:
