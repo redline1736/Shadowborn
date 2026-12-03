@@ -1,0 +1,159 @@
+#include "game.h"
+#include "player.h"
+#include "weapons.h"
+#include "blob.h"
+#include "weapons.h"
+#include <SDL2/SDL.h>
+#include <SDL2/SDL_image.h>
+#include <iostream>
+#include <vector>
+
+std::string Game::scene1(SDL_Renderer* renderer) {
+
+    std::string sceneReturn = "No";
+
+    Player player;
+    if (!player.load(renderer, "assets/char/knight/knight.png"))
+        return "Player asset load error";
+
+    std::vector<Platform> platforms = {
+        {{200, 750, 200, 30}},
+        {{500, 650, 150, 30}},
+        {{100, 550, 150, 30}}
+    };
+
+    std::vector<Wall> walls = {
+        {{0, 999, 1000, 1}},
+        {{0, 0, 1000, 1}}
+    };
+
+    Weapon weap;
+    if (!weap.load(renderer, "assets/weap/sword.png"))
+        return "Weapon load error";
+
+    player.weapon = &weap;
+
+    SDL_Event event;
+    Uint32 lastTime = SDL_GetTicks();
+    bool running = true;
+
+    while (running) {
+
+        Uint32 now = SDL_GetTicks();
+        float dt = (now - lastTime) / 1000.0f;
+        lastTime = now;
+
+        while (SDL_PollEvent(&event)) {
+            if (event.type == SDL_QUIT) running = false;
+        }
+
+        const Uint8* keys = SDL_GetKeyboardState(NULL);
+        player.update(dt, keys);
+        player.collide(platforms, walls);
+
+        if (player.rect.x > 980) {
+            sceneReturn = "New";
+            running = false;
+        }
+
+        // DRAW
+        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+        SDL_RenderClear(renderer);
+
+        SDL_SetRenderDrawColor(renderer, 129, 69, 19, 255);
+        for (auto& p : platforms) SDL_RenderFillRect(renderer, &p.rect);
+
+        player.draw(renderer);
+
+        SDL_RenderPresent(renderer);
+    }
+
+    return sceneReturn;
+}
+
+std::string Game::scene2(SDL_Renderer* renderer) {
+
+    std::string sceneReturn = "No";
+
+    Player player;
+    if (!player.load(renderer, "assets/char/knight/player.png"))
+        return "Player load error";
+
+    Weapon weap;
+    if (!weap.load(renderer, "assets/weap/sword.png"))
+        return "Weapon load error";
+
+    player.weapon = &weap;
+
+    std::vector<Platform> platforms = {
+        {{200, 750, 200, 30}},
+        {{500, 650, 150, 30}},
+        {{100, 550, 150, 30}}
+    };
+
+    std::vector<Wall> walls = {
+        {{0, 999, 1000, 1}},
+        {{0, 0, 1000, 1}}
+    };
+
+    std::vector<BlobEnemy> enemies = {
+        {700, 900, 64, 64},
+        {900, 900, 64, 64},
+        {1100, 900, 64, 64}
+    };
+
+    for (auto& e : enemies)
+        if (!e.loadTexture(renderer, "assets/char/enemy/blob.png"))
+            return "Enemy texture error";
+
+    SDL_Event event;
+    Uint32 lastTime = SDL_GetTicks();
+    bool running = true;
+
+    while (running) {
+
+        Uint32 now = SDL_GetTicks();
+        float dt = (now - lastTime) / 1000.0f;
+        lastTime = now;
+
+        while (SDL_PollEvent(&event)) {
+            if (event.type == SDL_QUIT) running = false;
+        }
+
+        const Uint8* keys = SDL_GetKeyboardState(NULL);
+        player.update(dt, keys);
+        player.collide(platforms, walls);
+
+        for (auto& e : enemies) {
+            e.update(dt, player.rect);
+            e.collide(platforms, walls);
+        }
+
+        // weapon hit
+        for (int i = enemies.size() - 1; i >= 0; --i) {
+            if (enemies[i].checkCollision(weap.rect)) {
+                enemies.erase(enemies.begin() + i);
+           }
+        }
+
+        if (player.rect.x > 980) {
+            sceneReturn = "New";
+            running = false;
+        }
+
+        // DRAW
+        SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+        SDL_RenderClear(renderer);
+
+        SDL_SetRenderDrawColor(renderer, 129, 69, 19, 255);
+        for (auto& p : platforms) SDL_RenderFillRect(renderer, &p.rect);
+
+        for (auto& e : enemies) e.draw(renderer);
+        weap.draw(renderer, 90);
+        player.draw(renderer);
+
+        SDL_RenderPresent(renderer);
+    }
+
+    return sceneReturn;
+}
