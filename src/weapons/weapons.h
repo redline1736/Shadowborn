@@ -1,3 +1,4 @@
+// weapons.h — add angle tracking
 #pragma once
 #include <SDL2/SDL.h>
 

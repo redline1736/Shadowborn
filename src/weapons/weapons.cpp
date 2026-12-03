@@ -1,3 +1,4 @@
+// weapons.cpp — unchanged except: guard draw
 #include "weapons.h"
 #include <SDL2/SDL_image.h>
 #include <iostream>
@@ -23,7 +24,6 @@ bool Weapon::load(SDL_Renderer* r, const char* path) {
 
 void Weapon::draw(SDL_Renderer* r, int angle) {
     if (!equip || !texture) return;
-
     SDL_Point c{ rect.w / 2, rect.h / 2 };
     SDL_RenderCopyEx(r, texture, nullptr, &rect, angle, &c, SDL_FLIP_NONE);
 }

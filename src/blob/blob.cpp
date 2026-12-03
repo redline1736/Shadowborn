@@ -2,6 +2,7 @@
 #include <SDL2/SDL_image.h>
 #include <cmath>
 #include <iostream>
+#include <algorithm>
 
 BlobEnemy::BlobEnemy(int x, int y, int w, int h) {
     rect = { x, y, w, h };
@@ -24,7 +25,6 @@ bool BlobEnemy::loadTexture(SDL_Renderer* renderer, const char* path) {
 
 void BlobEnemy::draw(SDL_Renderer* renderer, int angle) {
     if (!alive || !texture) return;
-
     SDL_Point c{ rect.w / 2, rect.h / 2 };
     SDL_RenderCopyEx(renderer, texture, nullptr, &rect, angle, &c, SDL_FLIP_NONE);
 }
@@ -32,31 +32,43 @@ void BlobEnemy::draw(SDL_Renderer* renderer, int angle) {
 void BlobEnemy::update(float dt, const SDL_Rect& playerRect) {
     if (!alive) return;
 
-    int dx = playerRect.x - rect.x;
-    int dy = playerRect.y - rect.y;
-    float len = std::sqrt(dx * dx + dy * dy);
-
-    if (len > 2.0f) {
-        rect.x += int((dx / len) * speed * dt);
-        rect.y += int((dy / len) * speed * dt);
+    // Horizontal chase only (no direct vertical movement)
+    int dx = (playerRect.x + playerRect.w / 2) - (rect.x + rect.w / 2);
+    if (std::abs(dx) > 2) {
+        velX = (dx > 0 ? speed : -speed);
+    } else {
+        velX = 0;
     }
+    rect.x += int(velX * dt);
 
-    if (!onGround)
-        velY += gravity * dt;
-
+    // Gravity
+    velY += gravity * dt;
     rect.y += int(velY * dt);
 }
 
 void BlobEnemy::collide(const std::vector<Platform>& plats,
                         const std::vector<Wall>& walls) {
-
     onGround = false;
 
     auto resolve = [&](const SDL_Rect& r) {
-        if (AABB(rect, r) && velY > 0 && rect.y + rect.h <= r.y + 20) {
-            rect.y = r.y - rect.h;
-            velY = 0;
-            onGround = true;
+        if (!AABB(rect, r)) return;
+
+        int overlapX = std::min(rect.x + rect.w, r.x + r.w) - std::max(rect.x, r.x);
+        int overlapY = std::min(rect.y + rect.h, r.y + r.h) - std::max(rect.y, r.y);
+
+        if (overlapX < overlapY) {
+            if (velX > 0) rect.x = r.x - rect.w;
+            else if (velX < 0) rect.x = r.x + r.w;
+            velX = 0;
+        } else {
+            if (velY > 0) {
+                rect.y = r.y - rect.h;
+                velY = 0;
+                onGround = true;
+            } else if (velY < 0) {
+                rect.y = r.y + r.h;
+                velY = 0;
+            }
         }
     };
 

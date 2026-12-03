@@ -10,15 +10,26 @@ public:
     SDL_Rect rect;
     SDL_Texture* texture = nullptr;
 
-    float velX = 0;
-    float velY = 0;
+    float velX = 0.f;
+    float velY = 0.f;
     float speed = 200.f;
     float gravity = 800.f;
-    float jumpForce = -450.f;  // upward velocity
-
+    float jumpForce = -450.f;
 
     bool onGround = false;
+    bool wasOnGround = false;
+    bool jumpHeld = false;
     Weapon* weapon = nullptr;
+    bool facingRight = true;
+
+    // Jump feel
+    float coyoteTimer = 0.f;        // time since left ground
+    float jumpBufferTimer = 0.f;    // time since jump pressed
+    const float COYOTE_TIME = 0.1f;
+    const float JUMP_BUFFER_TIME = 0.1f;
+
+    // Equip state
+    bool equipHeld = false;
 
     Player();
     ~Player();
